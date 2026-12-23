@@ -89,15 +89,17 @@ Each of the four loop patterns (A, B, C, D) can have unique settings:
 
 ## Tech Stack & Structure
 
-This is a monorepo project built with:
+This is a monorepo:
 
-- TypeScript across both frontend and backend
-- React / Next.js for the frontend
-- Node.js / Express for the backend
-- MongoDB with Mongoose for data persistence
-- Tone.js for audio synthesis and scheduling
-- Wavesurfer.js for waveform imaging and interaction
-- Tailwind CSS for styling
+- `frontend-next/`: the web app, in TypeScript with React and Next.js
+  - Tone.js for audio synthesis and scheduling
+  - CSS Modules for styling
+- `backend/`: the API, in TypeScript with Node.js and Hono
+  - MongoDB with Mongoose for saved songs
+  - Google sign-in
+- `engine/`: a C++20 sound engine, and the JUCE desktop app and AU/VST3 plugin that host it. They show the same React interface as the web app. See the [engine README](./engine/README.md).
+
+I designed and built the original web app myself. The C++ engine, desktop app and plugin were built with AI coding tools, to bring the instrument to the places musicians already work.
 
 ## Getting Started
 
@@ -116,26 +118,19 @@ cd backend
 pnpm install
 ```
 
-External accounts/resources required:
+You need a MongoDB database and a Google OAuth client (for login).
 
-- Google OAuth Client (for login)
-- Google Cloud Service Account
-- Download the credentials JSON and convert it to a base64 string
-- Google Drive folder
-  - Store the drum machine samples (linked above) in a Drive folder and share it with your service account
-
-Create a .env file in the backend directory:
+Copy `.env.example` to `.env` in the backend directory and fill in the blanks:
 
 ```.env
-NODE_ENV=development
-BACKEND_BASE_URL=http://localhost:8000
+PORT=8000
+MONGO_URI=mongodb://localhost:27017/citizen-sampler
+TOKEN_SECRET=your_token_secret_here
+GOOGLE_CLIENT_ID=your_google_client_id_here
+GOOGLE_CLIENT_SECRET=your_google_client_secret_here
 FRONTEND_URL=http://localhost:3000
-MONGO_URI=mongodb://localhost:27017
-TOKEN_SECRET='your_token_secret_here'
-GOOGLE_CLIENT_ID='your_google_client_id_here'
-GOOGLE_CLIENT_SECRET='your_google_client_secret_here'
-GOOGLE_APPLICATION_CREDENTIALS_BASE64='your_base64_encoded_credentials_json'
-GOOGLE_DRIVE_DRUMS_FOLDER_ID='your_drive_folder_id_here'
+BACKEND_BASE_URL=http://localhost:8000
+DRUM_BASE_URL=https://audio.citizensampler.com/drums
 ```
 
 - Start the backend development server:
@@ -147,14 +142,15 @@ pnpm dev
 ### 3. Set Up the Frontend
 
 ```bash
-cd ../frontend
+cd ../frontend-next
 pnpm install
 ```
 
-- Create a .env file in the frontend directory:
+- Create a `.env.local` file in the `frontend-next` directory:
 
 ```.env
-VITE_API_BASE_URL=http://localhost:8000
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+NEXT_PUBLIC_DRUM_BASE_URL=https://audio.citizensampler.com/drums
 ```
 
 - Start the frontend development server:
